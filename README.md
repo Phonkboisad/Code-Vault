@@ -42,6 +42,12 @@ npx firebase-tools deploy --only hosting,firestore:rules --project YOUR_FIREBASE
 
 Add the Hosting domain shown by Firebase to **Authentication → Settings → Authorized domains**. To deploy only the frontend later, use `--only hosting`; to publish only security rules, use `--only firestore:rules`.
 
+## Deploy with Azure Static Web Apps
+
+Create a **Free** Static Web App connected to the GitHub repository. Use the React build preset with app location `/`, an empty API location, and output location `dist`. The `public/staticwebapp.config.json` file is copied into `dist` and rewrites app routes such as `/login` to `index.html`, so refreshing a route does not return 404.
+
+The GitHub Actions workflow must use `output_location: "dist"` and pass the four `VITE_FIREBASE_*` repository secrets as environment variables to the **Build And Deploy** step. Vite embeds them during the build; Azure runtime application settings alone do not configure this static frontend.
+
 ## Deploy to an AWS EC2 instance
 
 This is a static Vite app: build it on the EC2 instance and let Nginx serve `dist/`. Firebase remains the authentication and database service; do not run a Firebase Admin service account in the browser.
