@@ -1,14 +1,23 @@
+import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Terminal, LayoutDashboard, Code2, LogOut } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 
 export default function AppLayout({ user, onSignOut, theme, onToggleTheme }) {
   const navigate = useNavigate();
+  const [logoutError, setLogoutError] = useState("");
 
-  const handleLogout = () => {
-    onSignOut();
-    navigate("/login");
+  const handleLogout = async () => {
+    setLogoutError("");
+    try {
+      await onSignOut();
+      navigate("/login");
+    } catch (error) {
+      console.error("Could not sign out.", error);
+      setLogoutError("Sign out failed. Please try again.");
+    }
   };
 
   const navLinkClass = ({ isActive }) =>
@@ -56,6 +65,11 @@ export default function AppLayout({ user, onSignOut, theme, onToggleTheme }) {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        {logoutError && (
+          <Alert variant="destructive" className="mb-5">
+            <AlertDescription>{logoutError}</AlertDescription>
+          </Alert>
+        )}
         <Outlet />
       </main>
     </div>

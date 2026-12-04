@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { SNIPPET_TAGS, parseSnippetTitle, formatSnippetTitle } from "@/utils/snippetHelpers";
 
-export default function NoteForm({ initialNote, onSubmit, onCancel }) {
+export default function NoteForm({ initialNote, onSubmit, onCancel, isSaving }) {
   const parsed = initialNote ? parseSnippetTitle(initialNote.title) : { tag: "C++", cleanTitle: "" };
 
   const [tag, setTag] = useState(parsed.tag);
@@ -41,6 +41,7 @@ export default function NoteForm({ initialNote, onSubmit, onCancel }) {
           </label>
           <select
             id="snippet-tag"
+            disabled={isSaving}
             value={tag}
             onChange={(e) => setTag(e.target.value)}
             className="flex h-10 w-full rounded-lg border border-input bg-card px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -57,6 +58,7 @@ export default function NoteForm({ initialNote, onSubmit, onCancel }) {
           </label>
           <Input
             id="snippet-title"
+            disabled={isSaving}
             placeholder="e.g., Dijkstra Shortest Path Template"
             className="h-10"
             value={cleanTitle}
@@ -71,6 +73,7 @@ export default function NoteForm({ initialNote, onSubmit, onCancel }) {
         </label>
         <Textarea
           id="snippet-content"
+          disabled={isSaving}
           rows={10}
           className="min-h-48 resize-y bg-card font-mono text-xs leading-relaxed"
           placeholder="Paste code, SQL query, terminal commands, or lab explanation..."
@@ -80,11 +83,11 @@ export default function NoteForm({ initialNote, onSubmit, onCancel }) {
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
           Cancel
         </Button>
-        <Button type="submit" className="col-start-2">
-          {initialNote ? "Save Changes" : "Save Snippet"}
+        <Button type="submit" className="col-start-2" disabled={isSaving}>
+          {isSaving ? "Saving..." : initialNote ? "Save Changes" : "Save Snippet"}
         </Button>
       </div>
     </form>

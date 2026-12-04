@@ -77,7 +77,7 @@ export default function HomePage({ theme, onToggleTheme }) {
               </Button>
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
-              Preview build · Account and cloud features are coming next
+              Sign in with your verified campus email to keep your snippets private and synced.
             </p>
           </div>
 

@@ -1,16 +1,92 @@
-# React + Vite
+# Campus Vault
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A campus-focused personal snippet library built with React, Vite, Firebase Authentication, and Cloud Firestore.
 
-Currently, two official plugins are available:
+## Local setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Create a Firebase project and register a **Web app** in the Firebase console.
+2. In **Authentication → Sign-in method**, enable **Email/Password**.
+3. Create a Cloud Firestore database.
+4. Copy `.env.example` to `.env.local` and fill in the Firebase Web App values. These `VITE_` values are included in the browser bundle; never put service-account keys or other private credentials in this file.
+5. Install dependencies and start the app:
 
-## React Compiler
+   ```sh
+   npm ci
+   npm run dev
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+6. Publish the Firestore rules:
 
-## Expanding the ESLint configuration
+   ```sh
+   npx firebase-tools login
+   npx firebase-tools deploy --only firestore:rules --project YOUR_FIREBASE_PROJECT_ID
+   ```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The rules allow only verified `@ac.bd` accounts to read and write snippets in their own `users/{uid}/snippets` collection. Email-domain validation in the UI is only a usability check; the Firestore rules enforce access.
+
+Registration sends an email verification link. Users must verify before entering the workspace. The app supports password reset and keeps a local Firestore cache for offline use. On shared computers, sign out and avoid relying on offline cached data because the browser cache is stored on that device.
+
+Snippet titles and code are stored in Cloud Firestore; Firebase Storage is not needed for this text-based content. Offline persistence uses the browser's local Firestore cache.
+
+## Deploy to an AWS EC2 instance
+
+This is a static Vite app: build it on the EC2 instance and let Nginx serve `dist/`. Firebase remains the authentication and database service; do not run a Firebase Admin service account in the browser.
+
+### 1. Create and secure the instance
+
+1. Launch an Ubuntu Server LTS EC2 instance.
+2. Assign an Elastic IP if you plan to point a domain at it.
+3. Configure its security group:
+   - SSH (`22`) from **your IP only**.
+   - HTTP (`80`) and HTTPS (`443`) from the internet.
+   - Do not expose Vite's development port (`5173`).
+4. Connect with your EC2 SSH key.
+
+### 2. Install Node.js and Nginx
+
+Install Node.js 22 LTS, then install Nginx and the deployment tools:
+
+```sh
+sudo apt update
+sudo apt install -y ca-certificates curl gnupg
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs nginx git rsync
+node --version
+npm --version
+```
+
+Use Node.js 22 for the Vite build.
+
+### 3. Build and publish the app
+
+Clone the repository on EC2, create `.env.local` with the Firebase Web App values from `.env.example`, then run:
+
+```sh
+npm ci
+npm run build
+sudo mkdir -p /var/www/campus-vault
+sudo rsync -a --delete dist/ /var/www/campus-vault/
+sudo chown -R www-data:www-data /var/www/campus-vault
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/campus-vault
+sudo ln -sfn /etc/nginx/sites-available/campus-vault /etc/nginx/sites-enabled/campus-vault
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+The Nginx configuration includes a fallback to `index.html` so React Router routes such as `/notes` continue to work after refresh.
+
+### 4. Add a domain and HTTPS
+
+1. Point a DNS `A` record at the instance's Elastic IP.
+2. Add the domain to **Firebase Authentication → Settings → Authorized domains**.
+3. Install Certbot and issue a certificate for the domain:
+
+   ```sh
+   sudo apt install -y certbot python3-certbot-nginx
+   sudo certbot --nginx -d your-domain.example
+   ```
+
+4. Open the HTTPS site and test registration, verification, sign-in, snippet CRUD, and password reset.
+
+Rebuild and repeat the `rsync`/Nginx reload steps after each frontend update. Keep `.env.local`, SSH private keys, and any Firebase service-account credentials out of Git. Firebase Web App configuration is visible in the client bundle, so Firestore security rules—not hidden frontend values—must protect user data.

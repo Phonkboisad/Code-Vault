@@ -1,34 +1,228 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
+import { AuthProvider } from "@/context/AuthContext";
+import { useAuth } from "@/context/useAuth";
+import DashboardPage from "@/pages/DashboardPage";
 import HomePage from "@/pages/HomePage";
 import LoginPage from "@/pages/LoginPage";
-import RegisterPage from "@/pages/RegisterPage";
-import DashboardPage from "@/pages/DashboardPage";
-import NotesPage from "@/pages/NotesPage";
 import NotFoundPage from "@/pages/NotFoundPage";
+import NotesPage from "@/pages/NotesPage";
+import RegisterPage from "@/pages/RegisterPage";
+import VerifyEmailPage from "@/pages/VerifyEmailPage";
+import {
+  addSnippet,
+  deleteSnippet,
+  subscribeToSnippets,
+  updateSnippet,
+} from "@/services/snippetService";
 
-const INITIAL_NOTES = [
-  {
-    id: "1",
-    title: "[C++] Fast I/O & BFS Boilerplate",
-    content: "ios::sync_with_stdio(false);\ncin.tie(nullptr);\n\nqueue<int> q;\nq.push(src);\nvisited[src] = true;",
-    userId: "demo-uid-1",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    title: "[SQL] Department Student Count",
-    content: "SELECT dept_name, COUNT(*) AS total\nFROM students\nGROUP BY dept_name\nORDER BY total DESC;",
-    userId: "demo-uid-1",
-    createdAt: new Date().toISOString(),
-  },
-];
+function LoadingScreen() {
+  return (
+    <main className="flex min-h-svh items-center justify-center bg-background px-4">
+      <p role="status" className="text-sm text-muted-foreground">
+        Loading your workspace...
+      </p>
+    </main>
+  );
+}
+
+function RouteContent({ authState, theme, onToggleTheme }) {
+  const { user, loading, authError, signOut } = authState;
+  const [notes, setNotes] = useState([]);
+  const [hasReceivedNotes, setHasReceivedNotes] = useState(false);
+  const [notesError, setNotesError] = useState("");
+
+  useEffect(() => {
+    if (!user?.emailVerified) {
+      return undefined;
+    }
+
+    let active = true;
+    let unsubscribe;
+
+    subscribeToSnippets(
+      user.uid,
+      (nextNotes) => {
+        if (!active) return;
+        setNotes(nextNotes);
+        setNotesError("");
+        setHasReceivedNotes(true);
+      },
+      (error) => {
+        if (!active) return;
+        console.error("Could not load snippets from Firestore.", error);
+        setNotesError(
+          "Your snippets could not be loaded. Check your connection and Firestore security rules."
+        );
+        setHasReceivedNotes(true);
+      }
+    )
+      .then((stopSubscription) => {
+        if (active) {
+          unsubscribe = stopSubscription;
+        } else {
+          stopSubscription();
+        }
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error("Could not initialize the Firestore subscription.", error);
+        setNotesError(
+          "Your snippets could not be loaded. Check your connection and Firestore configuration."
+        );
+        setHasReceivedNotes(true);
+      });
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, [user?.uid, user?.emailVerified]);
+
+  const requireVerifiedUser = () => {
+    if (!user?.uid || !user.emailVerified) {
+      throw new Error("Verify your institutional email before changing snippets.");
+    }
+    return user.uid;
+  };
+
+  const handleAddNote = ({ title, content }) =>
+    addSnippet(requireVerifiedUser(), { title, content });
+
+  const handleEditNote = (id, { title, content }) =>
+    updateSnippet(requireVerifiedUser(), id, { title, content });
+
+  const handleDeleteNote = (id) =>
+    deleteSnippet(requireVerifiedUser(), id);
+
+  const notesLoading = Boolean(user?.emailVerified && !hasReceivedNotes);
+
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={<HomePage theme={theme} onToggleTheme={onToggleTheme} />}
+      />
+      <Route
+        path="/login"
+        element={
+          loading ? (
+            <LoadingScreen />
+          ) : user ? (
+            <Navigate
+              to={user.emailVerified ? "/dashboard" : "/verify-email"}
+              replace
+            />
+          ) : (
+            <LoginPage
+              theme={theme}
+              onToggleTheme={onToggleTheme}
+              authError={authError}
+            />
+          )
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          loading ? (
+            <LoadingScreen />
+          ) : user ? (
+            <Navigate
+              to={user.emailVerified ? "/dashboard" : "/verify-email"}
+              replace
+            />
+          ) : (
+            <RegisterPage
+              theme={theme}
+              onToggleTheme={onToggleTheme}
+              authError={authError}
+            />
+          )
+        }
+      />
+      <Route
+        path="/verify-email"
+        element={
+          loading ? (
+            <LoadingScreen />
+          ) : !user ? (
+            <Navigate to="/login" replace />
+          ) : user.emailVerified ? (
+            <Navigate to="/dashboard" replace />
+          ) : (
+            <VerifyEmailPage
+              theme={theme}
+              onToggleTheme={onToggleTheme}
+              authError={authError}
+            />
+          )
+        }
+      />
+
+      <Route
+        element={
+          loading ? (
+            <LoadingScreen />
+          ) : !user ? (
+            <Navigate to="/login" replace />
+          ) : !user.emailVerified ? (
+            <Navigate to="/verify-email" replace />
+          ) : (
+            <AppLayout
+              user={user}
+              onSignOut={signOut}
+              theme={theme}
+              onToggleTheme={onToggleTheme}
+            />
+          )
+        }
+      >
+        <Route
+          path="/dashboard"
+          element={
+            <DashboardPage
+              notes={notes}
+              loading={notesLoading}
+              error={notesError}
+            />
+          }
+        />
+        <Route
+          path="/notes"
+          element={
+            <NotesPage
+              notes={notes}
+              loading={notesLoading}
+              error={notesError}
+              onAdd={handleAddNote}
+              onEdit={handleEditNote}
+              onDelete={handleDeleteNote}
+            />
+          }
+        />
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}
+
+function AppRoutes({ theme, onToggleTheme }) {
+  const authState = useAuth();
+
+  return (
+    <RouteContent
+      key={authState.user?.uid || "signed-out"}
+      authState={authState}
+      theme={theme}
+      onToggleTheme={onToggleTheme}
+    />
+  );
+}
 
 export default function App() {
-  // MP5 mock state — in MP6, replace with Firebase AuthContext + Firestore listeners
-  const [user, setUser] = useState({ uid: "demo-uid-1", email: "student@iiuc.ac.bd" });
-  const [notes, setNotes] = useState(INITIAL_NOTES);
   const [theme, setTheme] = useState(
     () => (window.localStorage.getItem("campus-vault-theme") === "dark" ? "dark" : "light")
   );
@@ -42,80 +236,11 @@ export default function App() {
     setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
   };
 
-  const handleAddNote = ({ title, content }) => {
-    const newNote = {
-      id: crypto.randomUUID(),
-      title,
-      content,
-      userId: user.uid,
-      createdAt: new Date().toISOString(),
-    };
-    setNotes((prev) => [newNote, ...prev]);
-  };
-
-  const handleEditNote = (id, { title, content }) => {
-    setNotes((prev) =>
-      prev.map((note) => (note.id === id ? { ...note, title, content } : note))
-    );
-  };
-
-  const handleDeleteNote = (id) => {
-    setNotes((prev) => prev.filter((note) => note.id !== id));
-  };
-
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={<HomePage theme={theme} onToggleTheme={handleToggleTheme} />}
-        />
-        <Route
-          path="/login"
-          element={
-            <LoginPage
-              onLogin={setUser}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-            />
-          }
-        />
-        <Route
-          path="/register"
-          element={<RegisterPage theme={theme} onToggleTheme={handleToggleTheme} />}
-        />
-
-        {/* Protected Workspace Layout */}
-        <Route
-          element={
-            user ? (
-              <AppLayout
-                user={user}
-                onSignOut={() => setUser(null)}
-                theme={theme}
-                onToggleTheme={handleToggleTheme}
-              />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        >
-          <Route path="/dashboard" element={<DashboardPage notes={notes} />} />
-          <Route
-            path="/notes"
-            element={
-              <NotesPage
-                notes={notes}
-                onAdd={handleAddNote}
-                onEdit={handleEditNote}
-                onDelete={handleDeleteNote}
-              />
-            }
-          />
-        </Route>
-
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes theme={theme} onToggleTheme={handleToggleTheme} />
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

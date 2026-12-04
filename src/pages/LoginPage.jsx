@@ -1,21 +1,36 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Code2, Terminal } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { isInstitutionalEmail } from "@/utils/snippetHelpers";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import { useAuth } from "@/context/useAuth";
+import { isInstitutionalEmail } from "@/utils/snippetHelpers";
+import { getFirebaseErrorMessage } from "@/utils/firebaseErrors";
 
-export default function LoginPage({ onLogin, theme, onToggleTheme }) {
+export default function LoginPage({ theme, onToggleTheme, authError }) {
+  const { signIn, sendPasswordReset, firebaseConfigured } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+
     if (!isInstitutionalEmail(email)) {
       setError("Enter an institutional email address ending in @ac.bd.");
       return;
@@ -24,9 +39,37 @@ export default function LoginPage({ onLogin, theme, onToggleTheme }) {
       setError("Your password must be at least 6 characters.");
       return;
     }
+
+    setIsSubmitting(true);
+    try {
+      const signedInUser = await signIn(email, password);
+      navigate(signedInUser.emailVerified ? "/dashboard" : "/verify-email", {
+        replace: true,
+      });
+    } catch (authFailure) {
+      setError(getFirebaseErrorMessage(authFailure));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
     setError("");
-    onLogin({ uid: "demo-uid-1", email: email.trim() });
-    navigate("/dashboard");
+    setNotice("");
+    if (!isInstitutionalEmail(email)) {
+      setError("Enter your institutional email above, then request a reset link.");
+      return;
+    }
+
+    setIsResettingPassword(true);
+    try {
+      await sendPasswordReset(email);
+      setNotice("If an account exists for this address, a password reset email is on its way.");
+    } catch (authFailure) {
+      setError(getFirebaseErrorMessage(authFailure));
+    } finally {
+      setIsResettingPassword(false);
+    }
   };
 
   return (
@@ -57,7 +100,7 @@ export default function LoginPage({ onLogin, theme, onToggleTheme }) {
           <div className="mt-8 rounded-2xl border bg-card/80 p-5 shadow-sm">
             <p className="text-sm font-medium">Made for the things you use often</p>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
-              Keep your study snippets together and easy to find.
+              Verify your institutional email once, then keep your study snippets close.
             </p>
           </div>
         </section>
@@ -69,14 +112,24 @@ export default function LoginPage({ onLogin, theme, onToggleTheme }) {
             </p>
             <CardTitle className="text-2xl">Sign in to your workspace</CardTitle>
             <CardDescription>
-              Use your institutional email to continue.
+              Use your verified institutional email to continue.
             </CardDescription>
           </CardHeader>
           <CardContent className="px-6 pb-6 sm:px-8 sm:pb-8">
             <form onSubmit={handleSubmit} className="space-y-5">
+              {!firebaseConfigured && (
+                <Alert variant="destructive">
+                  <AlertDescription>{authError}</AlertDescription>
+                </Alert>
+              )}
               {error && (
                 <Alert variant="destructive">
                   <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+              {notice && (
+                <Alert>
+                  <AlertDescription>{notice}</AlertDescription>
                 </Alert>
               )}
               <div className="space-y-2">
@@ -89,31 +142,43 @@ export default function LoginPage({ onLogin, theme, onToggleTheme }) {
                   placeholder="you@iiuc.ac.bd"
                   autoComplete="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(event) => setEmail(event.target.value)}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="login-password" className="text-sm font-medium">
-                  Password
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="login-password" className="text-sm font-medium">
+                    Password
+                  </label>
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto p-0 text-xs"
+                    onClick={handlePasswordReset}
+                    disabled={!firebaseConfigured || isResettingPassword}
+                  >
+                    {isResettingPassword ? "Sending reset link..." : "Forgot password?"}
+                  </Button>
+                </div>
                 <Input
                   id="login-password"
                   type="password"
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(event) => setPassword(event.target.value)}
                   required
                 />
               </div>
-              <Button type="submit" className="h-10 w-full">
-                Continue to workspace
-                <ArrowRight className="ml-1 size-4" />
+              <Button
+                type="submit"
+                className="h-10 w-full"
+                disabled={!firebaseConfigured || isSubmitting}
+              >
+                {isSubmitting ? "Signing in..." : "Continue to workspace"}
+                {!isSubmitting && <ArrowRight className="ml-1 size-4" />}
               </Button>
-              <p className="text-center text-xs leading-5 text-muted-foreground">
-                Preview only: authentication will be connected with Firebase in the next stage.
-              </p>
             </form>
             <p className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
               New to Campus Vault?{" "}

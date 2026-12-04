@@ -8,6 +8,7 @@ import CopyCodeButton from "@/components/notes/CopyCodeButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Dialog,
   DialogContent,
@@ -16,13 +17,15 @@ import {
 } from "@/components/ui/dialog";
 import { SNIPPET_TAGS, parseSnippetTitle } from "@/utils/snippetHelpers";
 
-export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
+export default function NotesPage({ notes, loading, error, onAdd, onEdit, onDelete }) {
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState("All");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingNote, setEditingNote] = useState(null);
   const [inspectNote, setInspectNote] = useState(null);
   const [formSession, setFormSession] = useState(0);
+  const [isSaving, setIsSaving] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   const filteredNotes = notes.filter((note) => {
     const { tag, cleanTitle } = parseSnippetTitle(note.title);
@@ -45,14 +48,32 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
     setIsFormOpen(true);
   };
 
-  const handleSave = (payload) => {
-    if (editingNote) {
-      onEdit(editingNote.id, payload);
-    } else {
-      onAdd(payload);
+  const handleSave = async (payload) => {
+    setActionError("");
+    setIsSaving(true);
+    try {
+      const write = editingNote
+        ? onEdit(editingNote.id, payload)
+        : onAdd(payload);
+      setIsFormOpen(false);
+      setEditingNote(null);
+      await write;
+    } catch (saveError) {
+      console.error("Could not save snippet.", saveError);
+      setActionError("Your snippet could not be saved. Check your connection and try again.");
+    } finally {
+      setIsSaving(false);
     }
-    setIsFormOpen(false);
-    setEditingNote(null);
+  };
+
+  const handleDelete = async (id) => {
+    setActionError("");
+    try {
+      await onDelete(id);
+    } catch (deleteError) {
+      console.error("Could not delete snippet.", deleteError);
+      setActionError("Your snippet could not be deleted. Check your connection and try again.");
+    }
   };
 
   return (
@@ -67,6 +88,12 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
           </Button>
         }
       />
+
+      {(error || actionError) && (
+        <Alert variant="destructive" className="mb-5">
+          <AlertDescription>{actionError || error}</AlertDescription>
+        </Alert>
+      )}
 
       <div className="mb-6 flex flex-col gap-4">
         <div className="relative w-full sm:max-w-md">
@@ -103,7 +130,11 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
         </div>
       </div>
 
-      {filteredNotes.length === 0 ? (
+      {loading ? (
+        <div role="status" className="rounded-2xl border bg-card px-5 py-10 text-center">
+          <p className="text-sm text-muted-foreground">Loading your snippets...</p>
+        </div>
+      ) : error ? null : filteredNotes.length === 0 ? (
         <div className="rounded-2xl border border-dashed bg-card/60 px-5 py-12 text-center">
           <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Search className="size-5" />
@@ -121,7 +152,7 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
               note={note}
               onInspect={setInspectNote}
               onEdit={openEdit}
-              onDelete={onDelete}
+              onDelete={handleDelete}
             />
           ))}
         </div>
@@ -137,6 +168,7 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
             initialNote={editingNote}
             onSubmit={handleSave}
             onCancel={() => setIsFormOpen(false)}
+            isSaving={isSaving}
           />
         </DialogContent>
       </Dialog>
