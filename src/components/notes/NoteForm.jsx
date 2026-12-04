@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,15 +12,6 @@ export default function NoteForm({ initialNote, onSubmit, onCancel }) {
   const [cleanTitle, setCleanTitle] = useState(parsed.cleanTitle);
   const [content, setContent] = useState(initialNote?.content || "");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (initialNote) {
-      const p = parseSnippetTitle(initialNote.title);
-      setTag(p.tag);
-      setCleanTitle(p.cleanTitle);
-      setContent(initialNote.content);
-    }
-  }, [initialNote]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -45,11 +36,14 @@ export default function NoteForm({ initialNote, onSubmit, onCancel }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Language / Tag</label>
+          <label htmlFor="snippet-tag" className="mb-1.5 block text-sm font-medium">
+            Language / tag
+          </label>
           <select
+            id="snippet-tag"
             value={tag}
             onChange={(e) => setTag(e.target.value)}
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="flex h-10 w-full rounded-lg border border-input bg-card px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             {SNIPPET_TAGS.map((t) => (
               <option key={t} value={t}>{t}</option>
@@ -58,9 +52,13 @@ export default function NoteForm({ initialNote, onSubmit, onCancel }) {
         </div>
 
         <div className="sm:col-span-2">
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Snippet Title</label>
+          <label htmlFor="snippet-title" className="mb-1.5 block text-sm font-medium">
+            Snippet title
+          </label>
           <Input
+            id="snippet-title"
             placeholder="e.g., Dijkstra Shortest Path Template"
+            className="h-10"
             value={cleanTitle}
             onChange={(e) => setCleanTitle(e.target.value)}
           />
@@ -68,21 +66,24 @@ export default function NoteForm({ initialNote, onSubmit, onCancel }) {
       </div>
 
       <div>
-        <label className="text-xs font-medium text-muted-foreground mb-1 block">Code / Lab Notes</label>
+        <label htmlFor="snippet-content" className="mb-1.5 block text-sm font-medium">
+          Code / lab notes
+        </label>
         <Textarea
-          rows={8}
-          className="font-mono text-xs leading-relaxed"
+          id="snippet-content"
+          rows={10}
+          className="min-h-48 resize-y bg-card font-mono text-xs leading-relaxed"
           placeholder="Paste code, SQL query, terminal commands, or lab explanation..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
         />
       </div>
 
-      <div className="flex justify-end gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit">
+        <Button type="submit" className="col-start-2">
           {initialNote ? "Save Changes" : "Save Snippet"}
         </Button>
       </div>

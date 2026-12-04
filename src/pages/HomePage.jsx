@@ -1,77 +1,149 @@
 import { Link } from "react-router-dom";
-import { Terminal, ShieldCheck, Code2, Copy } from "lucide-react";
+import { ArrowRight, BookOpen, Code2, Copy, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
-export default function HomePage() {
+const FEATURES = [
+  {
+    icon: BookOpen,
+    title: "Keep it together",
+    description: "Save lab notes, useful commands, and the code you reach for again.",
+  },
+  {
+    icon: Code2,
+    title: "Find it quickly",
+    description: "Group snippets by language and search their titles or contents.",
+  },
+  {
+    icon: Copy,
+    title: "Use it anywhere",
+    description: "Preview a snippet and copy it straight into your editor.",
+  },
+];
+
+export default function HomePage({ theme, onToggleTheme }) {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-2 font-bold text-lg">
-            <Terminal className="h-5 w-5" />
+    <div className="min-h-svh overflow-hidden bg-background">
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+              <Terminal className="size-5" />
+            </span>
             <span>Campus Vault</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" asChild>
-              <Link to="/login">Sign In</Link>
+          </Link>
+          <nav aria-label="Account" className="flex items-center gap-2">
+            <Button nativeButton={false} variant="ghost" className="hidden sm:inline-flex" render={<Link to="/login" />}>
+              Sign in
             </Button>
-            <Button asChild>
-              <Link to="/register">Register</Link>
+            <Button nativeButton={false} className="hidden sm:inline-flex" render={<Link to="/register" />}>
+              Get started
             </Button>
-          </div>
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-5xl flex-1 flex-col items-center justify-center px-4 py-16 text-center">
-        <span className="rounded-full border px-3 py-1 text-xs font-mono text-muted-foreground mb-4">
-          IIUC CSE • Institutional Workspace (@ac.bd)
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight max-w-2xl">
-          Your personal vault for lab commands, algorithms & class notes.
-        </h1>
-        <p className="mt-4 max-w-xl text-muted-foreground">
-          A lightweight campus workspace where verified students store, tag, inspect, and copy CSE lab snippets securely in the cloud.
-        </p>
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">
+              <span className="size-2 rounded-full bg-primary" />
+              A workspace for campus CSE
+            </div>
+            <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              A better home for{" "}
+              <span className="text-primary">the code you reuse.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+              Keep your lab notes, algorithms, and handy commands organized in one
+              simple workspace built around the way you study.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button nativeButton={false} size="lg" className="h-11 w-full sm:w-auto" render={<Link to="/register" />}>
+                Create your workspace
+                <ArrowRight className="ml-1 size-4" />
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-11 w-full sm:w-auto"
+                nativeButton={false}
+                render={<Link to="/login" />}
+              >
+                Sign in
+              </Button>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Preview build · Account and cloud features are coming next
+            </p>
+          </div>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button size="lg" asChild>
-            <Link to="/register">Create Institutional Account</Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
-            <Link to="/login">Sign In to Workspace</Link>
-          </Button>
-        </div>
+          <div className="relative mx-auto w-full max-w-xl">
+            <div className="absolute -inset-8 rounded-full bg-primary/10 blur-3xl" />
+            <Card className="relative overflow-hidden border-border/80 bg-card shadow-2xl shadow-primary/10">
+              <div className="flex items-center justify-between border-b bg-muted/50 px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <Code2 className="size-4" />
+                  </span>
+                  <span className="text-sm font-medium">bfs-template.cpp</span>
+                </div>
+                <span className="rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[11px] text-primary">
+                  C++
+                </span>
+              </div>
+              <div className="overflow-x-auto p-4 sm:p-6">
+                <pre className="min-w-max font-mono text-xs leading-7 text-muted-foreground sm:text-sm">
+                  <code>
+                    <span className="text-primary">queue</span>&lt;int&gt; q;
+                    {"\n"}q.push(start);
+                    {"\n"}visited[start] = <span className="text-primary">true</span>;
+                    {"\n\n"}<span className="text-primary">while</span> (!q.empty()) {"{"}
+                    {"\n"}  <span className="text-muted-foreground/70">// explore next node</span>
+                    {"\n"}  <span className="text-primary">int</span> node = q.front();
+                    {"\n"}  q.pop();
+                    {"\n"}{"}"}
+                  </code>
+                </pre>
+              </div>
+              <div className="flex items-center justify-between border-t bg-muted/30 px-4 py-3 text-xs text-muted-foreground sm:px-6">
+                <span>Algorithms &amp; data structures</span>
+                <span className="inline-flex items-center gap-1.5 text-primary">
+                  <Copy className="size-3.5" />
+                  Ready to copy
+                </span>
+              </div>
+            </Card>
+          </div>
+        </section>
 
-        <div className="mt-14 grid w-full grid-cols-1 gap-4 sm:grid-cols-3 text-left">
-          <Card>
-            <CardHeader className="pb-2">
-              <ShieldCheck className="h-5 w-5 mb-2" />
-              <CardTitle className="text-base">Verified @ac.bd Access</CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              Private workspace restricted to verified institutional email addresses.
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <Code2 className="h-5 w-5 mb-2" />
-              <CardTitle className="text-base">Language-Tagged Notes</CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              Organize C++, SQL, Python, Bash, and JS lab templates without clutter.
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <Copy className="h-5 w-5 mb-2" />
-              <CardTitle className="text-base">One-Click Lab Copy</CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              Inspect snippets in a clean modal and copy directly into your IDE or terminal.
-            </CardContent>
-          </Card>
-        </div>
+        <section className="border-t bg-card/60">
+          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:px-6 sm:py-14 md:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, description }, index) => (
+              <Card
+                key={title}
+                className="flex-row items-start gap-4 border-transparent bg-transparent p-4 shadow-none sm:p-5"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="size-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">
+                    <span className="mr-2 font-mono text-xs text-primary/70">
+                      0{index + 1}
+                    </span>
+                    {title}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                    {description}
+                  </p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );

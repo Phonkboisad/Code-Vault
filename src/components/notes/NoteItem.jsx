@@ -16,10 +16,10 @@ export default function NoteItem({ note, onInspect, onEdit, onDelete }) {
   };
 
   return (
-    <Card className="flex flex-col justify-between">
+    <Card className="min-w-0 justify-between border-border/80 shadow-sm transition-shadow hover:shadow-md">
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-base leading-snug">{cleanTitle}</CardTitle>
+          <CardTitle className="min-w-0 break-words text-base leading-snug">{cleanTitle}</CardTitle>
           <Badge variant="secondary" className="shrink-0 font-mono text-xs">
             {tag}
           </Badge>
@@ -30,26 +30,26 @@ export default function NoteItem({ note, onInspect, onEdit, onDelete }) {
       </CardHeader>
 
       <CardContent className="pb-3">
-        <pre className="max-h-36 overflow-hidden rounded-md bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+        <pre className="max-h-36 overflow-auto rounded-lg bg-muted/80 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
           {note.content}
         </pre>
       </CardContent>
 
-      <CardFooter className="flex items-center justify-between gap-2 border-t pt-3">
-        <Button variant="ghost" size="sm" onClick={handleCopy}>
-          {copied ? <Check className="mr-1.5 h-3.5 w-3.5 text-green-600" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
+      <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+        <Button variant="ghost" size="default" className="h-9 px-3" onClick={handleCopy}>
+          {copied ? <Check className="mr-1.5 size-3.5 text-green-600" /> : <Copy className="mr-1.5 size-3.5" />}
           {copied ? "Copied" : "Copy"}
         </Button>
 
         <div className="flex items-center gap-1">
-          <Button variant="outline" size="icon" onClick={() => onInspect(note)} title="Inspect">
-            <Eye className="h-4 w-4" />
+          <Button variant="outline" size="icon" className="size-9" onClick={() => onInspect(note)} aria-label="Inspect snippet">
+            <Eye className="size-4" />
           </Button>
-          <Button variant="outline" size="icon" onClick={() => onEdit(note)} title="Edit">
-            <Pencil className="h-4 w-4" />
+          <Button variant="outline" size="icon" className="size-9" onClick={() => onEdit(note)} aria-label="Edit snippet">
+            <Pencil className="size-4" />
           </Button>
-          <Button variant="destructive" size="icon" onClick={() => onDelete(note.id)} title="Delete">
-            <Trash2 className="h-4 w-4" />
+          <Button variant="destructive" size="icon" className="size-9" onClick={() => onDelete(note.id)} aria-label="Delete snippet">
+            <Trash2 className="size-4" />
           </Button>
         </div>
       </CardFooter>

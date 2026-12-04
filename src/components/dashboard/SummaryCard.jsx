@@ -2,14 +2,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function SummaryCard({ label, value, helperText, icon: Icon }) {
   return (
-    <Card>
+    <Card className="border-border/80 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-        {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
+        {Icon && (
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Icon className="size-4" />
+          </span>
+        )}
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-        {helperText && <p className="text-xs text-muted-foreground mt-1">{helperText}</p>}
+        <div className="text-2xl font-semibold tracking-tight">{value}</div>
+        {helperText && (
+          <p className="mt-1 break-words text-xs leading-5 text-muted-foreground">{helperText}</p>
+        )}
       </CardContent>
     </Card>
   );

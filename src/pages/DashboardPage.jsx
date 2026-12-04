@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { parseSnippetTitle } from "@/utils/snippetHelpers";
 
-export default function DashboardPage({ user, notes }) {
+export default function DashboardPage({ notes }) {
   const uniqueTags = new Set(notes.map((n) => parseSnippetTitle(n.title).tag));
   const latestNote = notes[0];
 
@@ -15,17 +15,16 @@ export default function DashboardPage({ user, notes }) {
     <div>
       <PageHeader
         title={`Welcome back`}
-        description={`Signed in as ${user?.email}`}
+        description="A quick look at the snippets in your study workspace."
         action={
-          <Button asChild>
-            <Link to="/notes">
-              Open My Notes <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
+          <Button nativeButton={false} className="h-10 w-full sm:w-auto" render={<Link to="/notes" />}>
+            Open my notes
+            <ArrowRight className="ml-1 size-4" />
           </Button>
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-8">
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
           label="Total Snippets"
           value={notes.length}
@@ -46,24 +45,26 @@ export default function DashboardPage({ user, notes }) {
         />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Recent Snippets</CardTitle>
+      <Card className="border-border/80">
+        <CardHeader className="px-5 pt-5 sm:px-6 sm:pt-6">
+          <CardTitle className="text-base">Recent snippets</CardTitle>
         </CardHeader>
         <CardContent>
           {notes.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No notes yet. Head to My Notes to add your first snippet.</p>
+            <p className="py-2 text-sm leading-6 text-muted-foreground">
+              No snippets yet. Open My Notes to save your first one.
+            </p>
           ) : (
             <div className="divide-y">
               {notes.slice(0, 4).map((note) => {
                 const { tag, cleanTitle } = parseSnippetTitle(note.title);
                 return (
-                  <div key={note.id} className="flex items-center justify-between py-3">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="font-mono text-xs">{tag}</Badge>
-                      <span className="text-sm font-medium">{cleanTitle}</span>
+                  <div key={note.id} className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Badge variant="secondary" className="shrink-0 font-mono text-xs">{tag}</Badge>
+                      <span className="truncate text-sm font-medium">{cleanTitle}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       {new Date(note.createdAt).toLocaleDateString()}
                     </span>
                   </div>

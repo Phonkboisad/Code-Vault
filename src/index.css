@@ -49,7 +49,7 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
+    --background: oklch(0.985 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
@@ -118,13 +118,19 @@
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
+    html {
+        @apply font-sans;
+        scroll-behavior: smooth;
+        color-scheme: light;
     }
-  html {
-    @apply font-sans;
+    html.dark {
+        color-scheme: dark;
+    }
+    body {
+        @apply bg-background text-foreground antialiased;
+        margin: 0;
     }
 }

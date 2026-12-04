@@ -5,7 +5,6 @@ import NoteItem from "@/components/notes/NoteItem";
 import NoteForm from "@/components/notes/NoteForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +19,7 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingNote, setEditingNote] = useState(null);
   const [inspectNote, setInspectNote] = useState(null);
+  const [formSession, setFormSession] = useState(0);
 
   const filteredNotes = notes.filter((note) => {
     const { tag, cleanTitle } = parseSnippetTitle(note.title);
@@ -32,11 +32,13 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
 
   const openCreate = () => {
     setEditingNote(null);
+    setFormSession((session) => session + 1);
     setIsFormOpen(true);
   };
 
   const openEdit = (note) => {
     setEditingNote(note);
+    setFormSession((session) => session + 1);
     setIsFormOpen(true);
   };
 
@@ -54,48 +56,62 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
     <div>
       <PageHeader
         title="My Notes & Snippets"
-        description="Search, filter, copy, and manage your CSE lab templates."
+        description="Search, organize, and reuse your CSE lab notes and code."
         action={
-          <Button onClick={openCreate}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            New Snippet
+          <Button className="h-10 w-full sm:w-auto" onClick={openCreate}>
+            <Plus className="size-4" />
+            New snippet
           </Button>
         }
       />
 
-      {/* Search + Tag Filter Bar */}
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+      <div className="mb-6 flex flex-col gap-4">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            aria-label="Search snippets or code"
             placeholder="Search snippets or code..."
-            className="pl-8"
+            className="h-10 pl-9"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div
+          role="group"
+          aria-label="Filter snippets by language"
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible"
+        >
           {["All", ...SNIPPET_TAGS].map((tag) => (
-            <Badge
+            <button
               key={tag}
-              variant={selectedTag === tag ? "default" : "outline"}
-              className="cursor-pointer font-mono"
+              type="button"
+              aria-pressed={selectedTag === tag}
+              className={`min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                selectedTag === tag
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
               onClick={() => setSelectedTag(tag)}
             >
               {tag}
-            </Badge>
+            </button>
           ))}
         </div>
       </div>
 
-      {/* Notes Grid */}
       {filteredNotes.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">
-          No snippets match your current filter. Click <strong>New Snippet</strong> to add one.
+        <div className="rounded-2xl border border-dashed bg-card/60 px-5 py-12 text-center">
+          <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Search className="size-5" />
+          </div>
+          <p className="mt-4 font-medium">No snippets found</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Try another search or add a new snippet to your vault.
+          </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filteredNotes.map((note) => (
             <NoteItem
               key={note.id}
@@ -108,13 +124,13 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
         </div>
       )}
 
-      {/* Add / Edit Dialog */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{editingNote ? "Edit Snippet" : "New Lab Snippet"}</DialogTitle>
           </DialogHeader>
           <NoteForm
+            key={formSession}
             initialNote={editingNote}
             onSubmit={handleSave}
             onCancel={() => setIsFormOpen(false)}
@@ -122,9 +138,8 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
         </DialogContent>
       </Dialog>
 
-      {/* Full Inspect Modal */}
       <Dialog open={Boolean(inspectNote)} onOpenChange={() => setInspectNote(null)}>
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
           {inspectNote && (
             <>
               <DialogHeader>

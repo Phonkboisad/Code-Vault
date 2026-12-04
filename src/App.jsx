@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import HomePage from "@/pages/HomePage";
@@ -29,6 +29,18 @@ export default function App() {
   // MP5 mock state — in MP6, replace with Firebase AuthContext + Firestore listeners
   const [user, setUser] = useState({ uid: "demo-uid-1", email: "student@iiuc.ac.bd" });
   const [notes, setNotes] = useState(INITIAL_NOTES);
+  const [theme, setTheme] = useState(
+    () => (window.localStorage.getItem("campus-vault-theme") === "dark" ? "dark" : "light")
+  );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    window.localStorage.setItem("campus-vault-theme", theme);
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
+  };
 
   const handleAddNote = ({ title, content }) => {
     const newNote = {
@@ -54,21 +66,41 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage onLogin={setUser} />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/"
+          element={<HomePage theme={theme} onToggleTheme={handleToggleTheme} />}
+        />
+        <Route
+          path="/login"
+          element={
+            <LoginPage
+              onLogin={setUser}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+            />
+          }
+        />
+        <Route
+          path="/register"
+          element={<RegisterPage theme={theme} onToggleTheme={handleToggleTheme} />}
+        />
 
         {/* Protected Workspace Layout */}
         <Route
           element={
             user ? (
-              <AppLayout user={user} onSignOut={() => setUser(null)} />
+              <AppLayout
+                user={user}
+                onSignOut={() => setUser(null)}
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
+              />
             ) : (
               <Navigate to="/login" replace />
             )
           }
         >
-          <Route path="/dashboard" element={<DashboardPage user={user} notes={notes} />} />
+          <Route path="/dashboard" element={<DashboardPage notes={notes} />} />
           <Route
             path="/notes"
             element={
