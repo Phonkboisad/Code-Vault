@@ -1,6 +1,6 @@
-# Campus Vault
+# Code Vault
 
-A campus-focused personal snippet library built with React, Vite, Firebase Authentication, and Cloud Firestore.
+A personal code snippet library built with React, Vite, Firebase Authentication, and Cloud Firestore.
 
 ## Local setup
 
@@ -78,11 +78,11 @@ Clone the repository on EC2, create `.env.local` with the Firebase Web App value
 ```sh
 npm ci
 npm run build
-sudo mkdir -p /var/www/campus-vault
-sudo rsync -a --delete dist/ /var/www/campus-vault/
-sudo chown -R www-data:www-data /var/www/campus-vault
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/campus-vault
-sudo ln -sfn /etc/nginx/sites-available/campus-vault /etc/nginx/sites-enabled/campus-vault
+sudo mkdir -p /var/www/code-vault
+sudo rsync -a --delete dist/ /var/www/code-vault/
+sudo chown -R www-data:www-data /var/www/code-vault
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/code-vault
+sudo ln -sfn /etc/nginx/sites-available/code-vault /etc/nginx/sites-enabled/code-vault
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx

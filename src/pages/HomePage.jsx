@@ -31,7 +31,7 @@ export default function HomePage({ theme, onToggleTheme }) {
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <Terminal className="size-5" />
             </span>
-            <span>Campus Vault</span>
+            <span>Code Vault</span>
           </Link>
           <nav aria-label="Account" className="flex items-center gap-2">
             <Button nativeButton={false} variant="ghost" className="hidden sm:inline-flex" render={<Link to="/login" />}>

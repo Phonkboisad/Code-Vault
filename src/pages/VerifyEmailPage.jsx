@@ -73,7 +73,7 @@ export default function VerifyEmailPage({ theme, onToggleTheme, authError }) {
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Terminal className="size-5" />
           </span>
-          Campus Vault
+          Code Vault
         </Link>
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </header>

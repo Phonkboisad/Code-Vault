@@ -100,7 +100,7 @@ export default function LoginPage({ theme, onToggleTheme, authError }) {
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Terminal className="size-5" />
           </span>
-          Campus Vault
+          Code Vault
         </Link>
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </header>
@@ -215,7 +215,7 @@ export default function LoginPage({ theme, onToggleTheme, authError }) {
               {isGoogleSubmitting ? "Connecting to Google..." : "Continue with Google (.ac.bd only)"}
             </Button>
             <p className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
-              New to Campus Vault?{" "}
+              New to Code Vault?{" "}
               <Link to="/register" className="font-medium text-primary hover:underline">
                 Create an account
               </Link>

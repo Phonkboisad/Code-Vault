@@ -36,7 +36,7 @@ export default function AppLayout({ user, onSignOut, theme, onToggleTheme }) {
               <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                 <Terminal className="size-5" />
               </span>
-              <span>Campus Vault</span>
+              <span>Code Vault</span>
             </NavLink>
 
             <nav aria-label="Main navigation" className="flex min-w-0 items-center gap-1 overflow-x-auto">

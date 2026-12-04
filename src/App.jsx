@@ -228,12 +228,12 @@ function AppRoutes({ theme, onToggleTheme }) {
 
 export default function App() {
   const [theme, setTheme] = useState(
-    () => (window.localStorage.getItem("campus-vault-theme") === "dark" ? "dark" : "light")
+    () => (window.localStorage.getItem("code-vault-theme") === "dark" ? "dark" : "light")
   );
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    window.localStorage.setItem("campus-vault-theme", theme);
+    window.localStorage.setItem("code-vault-theme", theme);
   }, [theme]);
 
   const handleToggleTheme = () => {
