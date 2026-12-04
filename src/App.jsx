@@ -1,122 +1,89 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import AppLayout from "@/components/layout/AppLayout";
+import HomePage from "@/pages/HomePage";
+import LoginPage from "@/pages/LoginPage";
+import RegisterPage from "@/pages/RegisterPage";
+import DashboardPage from "@/pages/DashboardPage";
+import NotesPage from "@/pages/NotesPage";
+import NotFoundPage from "@/pages/NotFoundPage";
 
-function App() {
-  const [count, setCount] = useState(0)
+const INITIAL_NOTES = [
+  {
+    id: "1",
+    title: "[C++] Fast I/O & BFS Boilerplate",
+    content: "ios::sync_with_stdio(false);\ncin.tie(nullptr);\n\nqueue<int> q;\nq.push(src);\nvisited[src] = true;",
+    userId: "demo-uid-1",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    title: "[SQL] Department Student Count",
+    content: "SELECT dept_name, COUNT(*) AS total\nFROM students\nGROUP BY dept_name\nORDER BY total DESC;",
+    userId: "demo-uid-1",
+    createdAt: new Date().toISOString(),
+  },
+];
+
+export default function App() {
+  // MP5 mock state — in MP6, replace with Firebase AuthContext + Firestore listeners
+  const [user, setUser] = useState({ uid: "demo-uid-1", email: "student@iiuc.ac.bd" });
+  const [notes, setNotes] = useState(INITIAL_NOTES);
+
+  const handleAddNote = ({ title, content }) => {
+    const newNote = {
+      id: crypto.randomUUID(),
+      title,
+      content,
+      userId: user.uid,
+      createdAt: new Date().toISOString(),
+    };
+    setNotes((prev) => [newNote, ...prev]);
+  };
+
+  const handleEditNote = (id, { title, content }) => {
+    setNotes((prev) =>
+      prev.map((note) => (note.id === id ? { ...note, title, content } : note))
+    );
+  };
+
+  const handleDeleteNote = (id) => {
+    setNotes((prev) => prev.filter((note) => note.id !== id));
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage onLogin={setUser} />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        {/* Protected Workspace Layout */}
+        <Route
+          element={
+            user ? (
+              <AppLayout user={user} onSignOut={() => setUser(null)} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
         >
-          Count is {count}
-        </button>
-      </section>
+          <Route path="/dashboard" element={<DashboardPage user={user} notes={notes} />} />
+          <Route
+            path="/notes"
+            element={
+              <NotesPage
+                notes={notes}
+                onAdd={handleAddNote}
+                onEdit={handleEditNote}
+                onDelete={handleDeleteNote}
+              />
+            }
+          />
+        </Route>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
-
-export default App
