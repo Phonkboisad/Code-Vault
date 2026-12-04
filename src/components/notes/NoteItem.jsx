@@ -1,19 +1,13 @@
-import { useState } from "react";
-import { Copy, Check, Eye, Pencil, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { parseSnippetTitle } from "@/utils/snippetHelpers";
+import CodeBlock from "@/components/notes/CodeBlock";
+import CopyCodeButton from "@/components/notes/CopyCodeButton";
 
 export default function NoteItem({ note, onInspect, onEdit, onDelete }) {
-  const [copied, setCopied] = useState(false);
   const { tag, cleanTitle } = parseSnippetTitle(note.title);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(note.content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
 
   return (
     <Card className="min-w-0 justify-between border-border/80 shadow-sm transition-shadow hover:shadow-md">
@@ -30,16 +24,11 @@ export default function NoteItem({ note, onInspect, onEdit, onDelete }) {
       </CardHeader>
 
       <CardContent className="pb-3">
-        <pre className="max-h-36 overflow-auto rounded-lg bg-muted/80 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
-          {note.content}
-        </pre>
+        <CodeBlock code={note.content} language={tag} className="max-h-36" />
       </CardContent>
 
       <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-        <Button variant="ghost" size="default" className="h-9 px-3" onClick={handleCopy}>
-          {copied ? <Check className="mr-1.5 size-3.5 text-green-600" /> : <Copy className="mr-1.5 size-3.5" />}
-          {copied ? "Copied" : "Copy"}
-        </Button>
+        <CopyCodeButton code={note.content} />
 
         <div className="flex items-center gap-1">
           <Button variant="outline" size="icon" className="size-9" onClick={() => onInspect(note)} aria-label="Inspect snippet">

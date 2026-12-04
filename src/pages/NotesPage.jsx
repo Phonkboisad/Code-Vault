@@ -3,8 +3,11 @@ import { Plus, Search } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import NoteItem from "@/components/notes/NoteItem";
 import NoteForm from "@/components/notes/NoteForm";
+import CodeBlock from "@/components/notes/CodeBlock";
+import CopyCodeButton from "@/components/notes/CopyCodeButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -142,12 +145,26 @@ export default function NotesPage({ notes, onAdd, onEdit, onDelete }) {
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
           {inspectNote && (
             <>
-              <DialogHeader>
-                <DialogTitle>{parseSnippetTitle(inspectNote.title).cleanTitle}</DialogTitle>
+              <DialogHeader className="pr-8">
+                <DialogTitle className="break-words">
+                  {parseSnippetTitle(inspectNote.title).cleanTitle}
+                </DialogTitle>
+                <div className="flex items-center justify-between gap-3">
+                  <Badge variant="secondary" className="font-mono text-xs">
+                    {parseSnippetTitle(inspectNote.title).tag}
+                  </Badge>
+                  <CopyCodeButton
+                    key={inspectNote.id}
+                    code={inspectNote.content}
+                    label="Copy code"
+                  />
+                </div>
               </DialogHeader>
-              <pre className="max-h-[60vh] overflow-auto rounded-md bg-muted p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-                {inspectNote.content}
-              </pre>
+              <CodeBlock
+                code={inspectNote.content}
+                language={parseSnippetTitle(inspectNote.title).tag}
+                className="max-h-[60vh] p-4"
+              />
             </>
           )}
         </DialogContent>

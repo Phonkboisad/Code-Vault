@@ -50,15 +50,16 @@ export default function HomePage({ theme, onToggleTheme }) {
           <div className="relative z-10">
             <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">
               <span className="size-2 rounded-full bg-primary" />
-              A workspace for campus CSE
+              A personal GitHub Gist alternative
             </div>
             <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              A better home for{" "}
-              <span className="text-primary">the code you reuse.</span>
+              GitHub Gist,{" "}
+              <span className="text-primary">but personal.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Keep your lab notes, algorithms, and handy commands organized in one
-              simple workspace built around the way you study.
+              Think of it as your own little shelf for the snippets, class notes,
+              and lab commands you keep reusing—organized by language and ready to
+              copy.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button nativeButton={false} size="lg" className="h-11 w-full sm:w-auto" render={<Link to="/register" />}>
