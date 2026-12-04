@@ -5,7 +5,7 @@ A campus-focused personal snippet library built with React, Vite, Firebase Authe
 ## Local setup
 
 1. Create a Firebase project and register a **Web app** in the Firebase console.
-2. In **Authentication → Sign-in method**, enable **Email/Password**.
+2. In **Authentication → Sign-in method**, enable **Email/Password** and **Google**.
 3. Create a Cloud Firestore database.
 4. Copy `.env.example` to `.env.local` and fill in the Firebase Web App values. These `VITE_` values are included in the browser bundle; never put service-account keys or other private credentials in this file.
 5. Install dependencies and start the app:
@@ -22,11 +22,25 @@ A campus-focused personal snippet library built with React, Vite, Firebase Authe
    npx firebase-tools deploy --only firestore:rules --project YOUR_FIREBASE_PROJECT_ID
    ```
 
-The rules allow only verified `@ac.bd` accounts to read and write snippets in their own `users/{uid}/snippets` collection. Email-domain validation in the UI is only a usability check; the Firestore rules enforce access.
+The rules allow only verified `@ac.bd` accounts to read and write their own documents in the top-level `notes` collection. Each note stores `title`, `content`, `userId`, and `createdAt`; the app queries notes by the signed-in user's UID. Email-domain validation in the UI is only a usability check; the Firestore rules enforce access and ownership.
 
-Registration sends an email verification link. Users must verify before entering the workspace. The app supports password reset and keeps a local Firestore cache for offline use. On shared computers, sign out and avoid relying on offline cached data because the browser cache is stored on that device.
+If you already saved data in the earlier `users/{uid}/snippets` layout, those documents are not automatically moved into `notes`; migrate them before switching production traffic.
+
+Email/password registration sends an email verification link. Users must verify before entering the workspace. Google sign-in also checks for a verified `@ac.bd` address. Add `localhost` and your deployed hostname under **Authentication → Settings → Authorized domains**. The app supports password reset and keeps a local Firestore cache for offline use. On shared computers, sign out and avoid relying on offline cached data because the browser cache is stored on that device.
 
 Snippet titles and code are stored in Cloud Firestore; Firebase Storage is not needed for this text-based content. Offline persistence uses the browser's local Firestore cache.
+
+## Deploy with Firebase Hosting
+
+The Firebase Hosting configuration serves the Vite `dist/` output and rewrites app routes to `index.html`. From the project root, after `.env.local` is configured:
+
+```sh
+npx firebase-tools login
+npm run build
+npx firebase-tools deploy --only hosting,firestore:rules --project YOUR_FIREBASE_PROJECT_ID
+```
+
+Add the Hosting domain shown by Firebase to **Authentication → Settings → Authorized domains**. To deploy only the frontend later, use `--only hosting`; to publish only security rules, use `--only firestore:rules`.
 
 ## Deploy to an AWS EC2 instance
 
@@ -90,3 +104,11 @@ The Nginx configuration includes a fallback to `index.html` so React Router rout
 4. Open the HTTPS site and test registration, verification, sign-in, snippet CRUD, and password reset.
 
 Rebuild and repeat the `rsync`/Nginx reload steps after each frontend update. Keep `.env.local`, SSH private keys, and any Firebase service-account credentials out of Git. Firebase Web App configuration is visible in the client bundle, so Firestore security rules—not hidden frontend values—must protect user data.
+
+## Reference acceptance checklist
+
+- Register using an `@ac.bd` email and verify it; reject a non-institutional email.
+- Sign in with email/password or Google using an eligible verified account.
+- Confirm auth state is restored after refresh and `/dashboard` redirects when signed out.
+- Create, list, edit, and delete notes; confirm each Firestore document has the signed-in user's `userId`.
+- Sign out, then deploy and test the public Hosting or EC2 URL.

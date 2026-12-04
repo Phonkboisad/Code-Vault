@@ -2,7 +2,10 @@ export const SNIPPET_TAGS = ["C++", "Python", "SQL", "JavaScript", "Bash", "Gene
 
 // Matches user@ac.bd and institutional subdomains like student@iiuc.ac.bd
 export function isInstitutionalEmail(email) {
-  return /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9-]+\.)*ac\.bd$/i.test(email.trim());
+  return (
+    typeof email === "string" &&
+    /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9-]+\.)*ac\.bd$/i.test(email.trim())
+  );
 }
 
 // Extracts "[SQL] Join Cheat Sheet" -> { tag: "SQL", cleanTitle: "Join Cheat Sheet" }

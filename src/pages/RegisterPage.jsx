@@ -17,12 +17,18 @@ import { isInstitutionalEmail } from "@/utils/snippetHelpers";
 import { getFirebaseErrorMessage } from "@/utils/firebaseErrors";
 
 export default function RegisterPage({ theme, onToggleTheme, authError }) {
-  const { register, sendVerificationEmail, firebaseConfigured } = useAuth();
+  const {
+    register,
+    signInWithGoogle,
+    sendVerificationEmail,
+    firebaseConfigured,
+  } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
@@ -62,6 +68,19 @@ export default function RegisterPage({ theme, onToggleTheme, authError }) {
       setError(getFirebaseErrorMessage(authFailure));
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError("");
+    setIsGoogleSubmitting(true);
+    try {
+      await signInWithGoogle();
+      navigate("/dashboard", { replace: true });
+    } catch (authFailure) {
+      setError(getFirebaseErrorMessage(authFailure));
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   };
 
@@ -176,12 +195,26 @@ export default function RegisterPage({ theme, onToggleTheme, authError }) {
               <Button
                 type="submit"
                 className="h-10 w-full"
-                disabled={!firebaseConfigured || isSubmitting}
+                disabled={!firebaseConfigured || isSubmitting || isGoogleSubmitting}
               >
                 {isSubmitting ? "Creating account..." : "Create account"}
                 {!isSubmitting && <ArrowRight className="ml-1 size-4" />}
               </Button>
             </form>
+            <div className="my-5 flex items-center gap-3">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">OR</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-10 w-full"
+              onClick={handleGoogleSignIn}
+              disabled={!firebaseConfigured || isSubmitting || isGoogleSubmitting}
+            >
+              {isGoogleSubmitting ? "Connecting to Google..." : "Continue with Google (.ac.bd only)"}
+            </Button>
             <p className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link to="/login" className="font-medium text-primary hover:underline">

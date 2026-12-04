@@ -61,6 +61,10 @@ export function AuthProvider({ children }) {
     return (await loadAuthClient()).register(email, password);
   };
 
+  const signInWithGoogle = async () => {
+    return (await loadAuthClient()).signInWithGoogle();
+  };
+
   const sendVerificationEmail = async () => {
     return (await loadAuthClient()).sendVerificationEmail();
   };
@@ -87,6 +91,7 @@ export function AuthProvider({ children }) {
     firebaseConfigured,
     signIn,
     register,
+    signInWithGoogle,
     sendVerificationEmail,
     refreshUser,
     sendPasswordReset,

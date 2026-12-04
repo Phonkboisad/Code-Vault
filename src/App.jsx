@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import { AuthProvider } from "@/context/AuthContext";
 import { useAuth } from "@/context/useAuth";
+import { isInstitutionalEmail } from "@/utils/snippetHelpers";
 import DashboardPage from "@/pages/DashboardPage";
 import HomePage from "@/pages/HomePage";
 import LoginPage from "@/pages/LoginPage";
@@ -29,12 +30,13 @@ function LoadingScreen() {
 
 function RouteContent({ authState, theme, onToggleTheme }) {
   const { user, loading, authError, signOut } = authState;
+  const hasInstitutionalUser = Boolean(user && isInstitutionalEmail(user.email));
   const [notes, setNotes] = useState([]);
   const [hasReceivedNotes, setHasReceivedNotes] = useState(false);
   const [notesError, setNotesError] = useState("");
 
   useEffect(() => {
-    if (!user?.emailVerified) {
+    if (!user?.emailVerified || !hasInstitutionalUser) {
       return undefined;
     }
 
@@ -78,10 +80,10 @@ function RouteContent({ authState, theme, onToggleTheme }) {
       active = false;
       unsubscribe?.();
     };
-  }, [user?.uid, user?.emailVerified]);
+  }, [user?.uid, user?.emailVerified, hasInstitutionalUser]);
 
   const requireVerifiedUser = () => {
-    if (!user?.uid || !user.emailVerified) {
+    if (!user?.uid || !user.emailVerified || !isInstitutionalEmail(user.email)) {
       throw new Error("Verify your institutional email before changing snippets.");
     }
     return user.uid;
@@ -96,7 +98,9 @@ function RouteContent({ authState, theme, onToggleTheme }) {
   const handleDeleteNote = (id) =>
     deleteSnippet(requireVerifiedUser(), id);
 
-  const notesLoading = Boolean(user?.emailVerified && !hasReceivedNotes);
+  const notesLoading = Boolean(
+    user?.emailVerified && hasInstitutionalUser && !hasReceivedNotes
+  );
 
   return (
     <Routes>
@@ -109,7 +113,7 @@ function RouteContent({ authState, theme, onToggleTheme }) {
         element={
           loading ? (
             <LoadingScreen />
-          ) : user ? (
+          ) : hasInstitutionalUser ? (
             <Navigate
               to={user.emailVerified ? "/dashboard" : "/verify-email"}
               replace
@@ -128,7 +132,7 @@ function RouteContent({ authState, theme, onToggleTheme }) {
         element={
           loading ? (
             <LoadingScreen />
-          ) : user ? (
+          ) : hasInstitutionalUser ? (
             <Navigate
               to={user.emailVerified ? "/dashboard" : "/verify-email"}
               replace
@@ -147,7 +151,7 @@ function RouteContent({ authState, theme, onToggleTheme }) {
         element={
           loading ? (
             <LoadingScreen />
-          ) : !user ? (
+          ) : !hasInstitutionalUser ? (
             <Navigate to="/login" replace />
           ) : user.emailVerified ? (
             <Navigate to="/dashboard" replace />
@@ -165,7 +169,7 @@ function RouteContent({ authState, theme, onToggleTheme }) {
         element={
           loading ? (
             <LoadingScreen />
-          ) : !user ? (
+          ) : !hasInstitutionalUser ? (
             <Navigate to="/login" replace />
           ) : !user.emailVerified ? (
             <Navigate to="/verify-email" replace />

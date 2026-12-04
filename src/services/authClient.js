@@ -1,15 +1,18 @@
 import {
   createUserWithEmailAndPassword,
   getIdToken,
+  GoogleAuthProvider,
   onIdTokenChanged,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut as firebaseSignOut,
 } from "firebase/auth";
 import { auth } from "@/lib/firebaseAuth";
 import { firebaseConfigError } from "@/lib/firebaseApp";
+import { isInstitutionalEmail } from "@/utils/snippetHelpers";
 
 function requireAuth() {
   if (!auth) {
@@ -19,25 +22,63 @@ function requireAuth() {
 }
 
 export function subscribeToAuth(onUser, onError) {
-  return onIdTokenChanged(requireAuth(), onUser, onError);
+  return onIdTokenChanged(
+    requireAuth(),
+    (user) => {
+      if (user && !isInstitutionalEmail(user.email)) {
+        firebaseSignOut(requireAuth()).catch(onError);
+        return;
+      }
+
+      onUser(user);
+    },
+    onError
+  );
 }
 
 export async function signIn(email, password) {
+  if (!isInstitutionalEmail(email)) {
+    throw Object.assign(new Error(), { code: "auth/institutional-email-required" });
+  }
+
   const result = await signInWithEmailAndPassword(
     requireAuth(),
-    email.trim(),
+    email.trim().toLowerCase(),
     password
   );
   return result.user;
 }
 
 export async function register(email, password) {
+  if (!isInstitutionalEmail(email)) {
+    throw Object.assign(new Error(), { code: "auth/institutional-email-required" });
+  }
+
   const result = await createUserWithEmailAndPassword(
     requireAuth(),
-    email.trim(),
+    email.trim().toLowerCase(),
     password
   );
   return result.user;
+}
+
+export async function signInWithGoogle() {
+  const result = await signInWithPopup(
+    requireAuth(),
+    new GoogleAuthProvider()
+  );
+  const { user } = result;
+
+  if (!isInstitutionalEmail(user.email)) {
+    await firebaseSignOut(requireAuth());
+    throw Object.assign(new Error(), { code: "auth/institutional-email-required" });
+  }
+  if (!user.emailVerified) {
+    await firebaseSignOut(requireAuth());
+    throw Object.assign(new Error(), { code: "auth/institutional-email-unverified" });
+  }
+
+  return user;
 }
 
 export async function sendVerificationEmail(targetUser = auth?.currentUser) {
@@ -62,7 +103,7 @@ export async function refreshUser() {
 }
 
 export async function sendPasswordReset(email) {
-  await sendPasswordResetEmail(requireAuth(), email.trim(), {
+  await sendPasswordResetEmail(requireAuth(), email.trim().toLowerCase(), {
     url: `${window.location.origin}/login`,
   });
 }
