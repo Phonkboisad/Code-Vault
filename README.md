@@ -1,6 +1,6 @@
 # Code Vault
 
-A personal code snippet library built with React, Vite, Firebase Authentication, and Cloud Firestore.
+A personal code snippet library built with React, Vite, Firebase Authentication, and Cloud Firestore and Firebase.
 
 ## Local setup
 
